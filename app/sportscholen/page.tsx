@@ -1,3 +1,4 @@
+import { Check } from "lucide-react"
 import { Recognition } from "@/components/home/recognition"
 import { ButtonLink } from "@/components/primitives/button-link"
 import { PageHero } from "@/components/primitives/page-hero"
@@ -50,10 +51,10 @@ export default function SportscholenPage() {
 
       {/* Only rendered after written permission from the pilot customer (content/pilot.ts). */}
       {showPilot && (
-        <section className="section-y border-t border-line" aria-labelledby="pilot-title">
+        <section id="pilot" className="section-y border-t border-line" aria-labelledby="pilot-title">
           <div className="container-site">
             <SectionHeading id="pilot-title" eyebrow="Pilot" title={pilot.title} intro={pilot.intro || undefined} />
-            <dl className="mt-10 grid gap-4 sm:grid-cols-3">
+            <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {pilot.results.map((r) => (
                 <div key={r.label} className="panel p-6">
                   <dt className="text-sm text-subtle">{r.label}</dt>
@@ -62,6 +63,15 @@ export default function SportscholenPage() {
                 </div>
               ))}
             </dl>
+            <ul className="mt-8 space-y-3">
+              {pilot.points.map((point) => (
+                <li key={point} className="flex gap-3 text-[15px]">
+                  <Check className="mt-1 size-4 shrink-0 text-accent-text" aria-hidden="true" />
+                  {point}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-6 text-sm text-subtle">{pilot.footnote}</p>
           </div>
         </section>
       )}

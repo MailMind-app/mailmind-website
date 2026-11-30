@@ -14,6 +14,7 @@ import { getFeature, roadmap } from "../content/features.ts"
 import { helper, whatsappUrl } from "../content/helper.ts"
 import { productDemo } from "../content/product-demo.ts"
 import { mailTime, monthlyHours, workdays } from "../content/mail-time.ts"
+import { pilot, showPilot } from "../content/pilot.ts"
 import { founding, foundingSpots, plans, setupFee } from "../content/pricing.ts"
 import {
   company,
@@ -698,6 +699,9 @@ check(
   check(visibleText(line).includes("niet gebruikt om AI te trainen"), 'homepage security line: "niet gebruikt om AI te trainen"', visibleText(line))
 }
 
+// The source list of the BANNED block below, shared with later blocks (built once, there).
+let ALL_SOURCES = []
+
 // ── Verwerkersovereenkomst: Training als inrichtingsfase, inzage tijdens de inrichting, subverwerkers gesplitst ──
 {
   const INSIGHT =
@@ -732,6 +736,7 @@ check(
   for (const file of (await readdir(contentDir)).filter((f) => f.endsWith(".ts"))) {
     sources.push([`content/${file}`, await readFile(new URL(file, contentDir), "utf8")])
   }
+  ALL_SOURCES = sources
   for (const [phrase, pattern] of BANNED) {
     const hits = sources.filter(([, text]) => pattern.test(text)).map(([label]) => label)
     check(hits.length === 0, `nowhere: "${phrase}"`, hits.join(", "))
@@ -805,6 +810,83 @@ check(
       check(visibleText(block).includes(sp.name), `${page}: ${sp.name} is listed under ${sp.group}`)
     }
   }
+}
+
+// ── Pilotbewijs Bushido (akkoord 24-11): verleden tijd, alleen op /sportscholen#pilot, homepage, founding-kaart en llms.txt ──
+{
+  check(showPilot, "pilot: showPilot is true")
+  check(pilot.intro.includes("liep van mei tot november 2026"), 'pilot: intro says "liep van mei tot november 2026"')
+
+  {
+    const html = (await get("/sportscholen")).body
+    const text = visibleText(html)
+    check(html.includes('id="pilot"'), '/sportscholen: section has id="pilot"')
+    check(text.includes("Getest bij Sportschool Bushido in Tiel."), '/sportscholen: "Getest bij Sportschool Bushido in Tiel."')
+    check(text.includes(pilot.intro), "/sportscholen: pilot intro")
+    for (const r of pilot.results) {
+      check(text.includes(r.label) && text.includes(r.value), `/sportscholen: pilot result "${r.label}" = "${r.value}"`)
+    }
+    for (const point of pilot.points) check(text.includes(point), `/sportscholen: pilot point "${point.slice(0, 40)}…"`)
+    check(text.includes(pilot.footnote), "/sportscholen: pilot footnote")
+  }
+  check(visibleText((await get("/")).body).includes(pilot.homeLine), "/: pilot line in the sportschool block")
+  {
+    const html = (await get("/prijzen")).body
+    const text = visibleText(html)
+    check(text.includes(pilot.pricingLine), "/prijzen: pilot line in the founding card")
+    check(text.includes(pilot.pricingLink.label), `/prijzen: link "${pilot.pricingLink.label}"`)
+    check(html.includes('href="/sportscholen#pilot"'), '/prijzen: link to "/sportscholen#pilot"')
+  }
+  check((await get("/llms.txt")).body.includes(pilot.llms), "llms.txt: pilot sentence")
+
+  // Bushido only where it belongs.
+  for (const page of ["/hoe-het-werkt", "/veiligheid", "/demo", "/contact", "/privacy", "/over", "/bedankt", "/bestaat-niet"]) {
+    check(!visibleText((await get(page)).body).includes("Bushido"), `${page}: no "Bushido" in the visible text`)
+  }
+  for (const file of ["mail-time.ts", "product-demo.ts"]) {
+    const source = await readFile(new URL(`../content/${file}`, import.meta.url), "utf8")
+    check(!/bushido|pilot/i.test(source), `content/${file}: no "Bushido" and no "pilot"`, source.match(/bushido|pilot/i)?.[0])
+  }
+
+  // No review markup and no Bushido in any JSON-LD block.
+  {
+    const hits = ALL_SOURCES.filter(([l]) => l.endsWith("(HTML)")).flatMap(([label, html]) =>
+      jsonLdBlocks(html)
+        .flatMap((block) => ["Bushido", "Review", "aggregateRating", "ratingValue"].filter((w) => block.includes(w)))
+        .map((w) => `${label}: ${w}`),
+    )
+    check(hits.length === 0, 'JSON-LD: no "Bushido", "Review", "aggregateRating" or "ratingValue"', hits.join(", "))
+  }
+
+  // No image of Bushido: no file under public/ and no src, srcset or href with "bushido".
+  {
+    const files = await readdir(new URL("../public/", import.meta.url), { recursive: true })
+    const named = files.filter((f) => /bushido/i.test(f))
+    check(named.length === 0, 'public/: no file with "bushido" in the name', named.join(", "))
+    const ATTR = /\b(src|srcset|href)="[^"]*bushido/i
+    const hits = ALL_SOURCES.filter(([l, html]) => l.endsWith("(HTML)") && ATTR.test(html)).map(([l]) => l)
+    check(hits.length === 0, 'HTML: no src, srcset or href with "bushido"', hits.join(", "))
+  }
+
+  const PILOT_BANNED = [
+    ["the names Ginger, Dante or Jos", /\b(Ginger|Dante|Jos)\b/],
+    ["zelf (iets) bouwen", /zelf (iets |software )?(met AI )?(bouwen|bouwt|gebouwd|maken)/i],
+    ["eigen omgeving/programma", /eigen (omgeving|programma)/i],
+    ["onze eerste (pilot)klant", /onze eerste (pilot)?klant/i],
+    ["Bushido gebruikt / werkt met / is klant", /Bushido (gebruikt|werkt met|is (een )?klant)/i],
+    ["klanten zoals Sportschool Bushido", /klant(en)? (zoals|als) Sportschool Bushido/i],
+    ["number of cancellations or trial requests (79/36 before)", /\b(79|36)\b[^.<]{0,60}(opzegging|proef)/i],
+    ["number of cancellations or trial requests (79/36 after)", /(opzegging|proef)[^.<]{0,60}\b(79|36)\b/i],
+  ]
+  for (const [phrase, pattern] of PILOT_BANNED) {
+    const hits = ALL_SOURCES.filter(([, text]) => pattern.test(text)).map(([label]) => label)
+    check(hits.length === 0, `nowhere: ${phrase}`, hits.join(", "))
+  }
+  {
+    const hits = ALL_SOURCES.filter(([, text]) => text.includes("1,5 uur") && !text.includes("schatting")).map(([l]) => l)
+    check(hits.length === 0, 'typing time "1,5 uur" only as an estimate ("schatting")', hits.join(", "))
+  }
+  check(founding.spotsTaken === 0, "founding.spotsTaken is 0", `${founding.spotsTaken}`)
 }
 
 // ── Footer and socials: links from content/site.ts, no platform scripts, cookie anchor, sameAs ──

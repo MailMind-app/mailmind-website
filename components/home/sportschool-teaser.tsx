@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react"
 import { ButtonLink } from "@/components/primitives/button-link"
 import { Rich } from "@/components/primitives/rich-text"
 import { sportschoolTeaser } from "@/content/home"
+import { pilot, showPilot } from "@/content/pilot"
 
 /** Short pointer from the SMB-wide homepage to /sportscholen. */
 export function SportschoolTeaser() {
@@ -17,6 +18,7 @@ export function SportschoolTeaser() {
               <Rich text={sportschoolTeaser.title} />
             </h2>
             <p className="mt-2 text-[17px]">{sportschoolTeaser.text}</p>
+            {showPilot && <p className="mt-2 text-[17px]">{pilot.homeLine}</p>}
           </div>
           <ButtonLink href={sportschoolTeaser.cta.href} size="lg" className="shrink-0 self-start md:self-auto">
             {sportschoolTeaser.cta.label}

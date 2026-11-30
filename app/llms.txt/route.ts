@@ -1,5 +1,6 @@
 import { existingFeatures, featureLabel, roadmap } from "@/content/features"
 import { aboutPage } from "@/content/pages"
+import { pilot, showPilot } from "@/content/pilot"
 import { pricingSummary } from "@/content/pricing"
 import { companySummary, routes, site, socialSummary, subprocessorGroups, subprocessors, whatsapp } from "@/content/site"
 import { absoluteUrl, textVersionHeaders } from "@/lib/site"
@@ -27,7 +28,7 @@ function body() {
 
 > ${site.description}
 
-MailMind is een AI-e-mailassistent voor Nederlandse MKB-bedrijven, met sportscholen als eerste branche. Het is geen chatbot en geen autoresponder: MailMind sorteert binnenkomende mail, stuurt na een klik van de manager door naar de juiste collega en schrijft conceptantwoorden uit de kennisbank van het bedrijf. Er gaat geen antwoord de deur uit zonder klik van een mens. Training is de inrichtingsfase: Rens bekijkt de mail en richt MailMind in (categorieën, kennisbank en doorstuurregels). Het team beantwoordt de mail in die tijd zelf, er gaat niets naar de klant. Is alles goed ingesteld, dan gaat MailMind naar Semi-Live. In Semi-Live krijgt de klant direct een automatische ontvangstbevestiging en verstuurt MailMind het antwoord pas na de klik van een medewerker.
+MailMind is een AI-e-mailassistent voor Nederlandse MKB-bedrijven, met sportscholen als eerste branche. Het is geen chatbot en geen autoresponder: MailMind sorteert binnenkomende mail, stuurt na een klik van de manager door naar de juiste collega en schrijft conceptantwoorden uit de kennisbank van het bedrijf. Er gaat geen antwoord de deur uit zonder klik van een mens. Training is de inrichtingsfase: Rens bekijkt de mail en richt MailMind in (categorieën, kennisbank en doorstuurregels). Het team beantwoordt de mail in die tijd zelf, er gaat niets naar de klant. Is alles goed ingesteld, dan gaat MailMind naar Semi-Live. In Semi-Live krijgt de klant direct een automatische ontvangstbevestiging en verstuurt MailMind het antwoord pas na de klik van een medewerker.${showPilot ? `\n\n${pilot.llms}` : ""}
 
 ## Wat MailMind nu doet
 

@@ -1,8 +1,10 @@
 import { ArrowRight, Check } from "lucide-react"
+import Link from "next/link"
 import { ButtonLink } from "@/components/primitives/button-link"
 import { FeatureTitle } from "@/components/primitives/feature-title"
 import { FoundingSpots } from "@/components/pricing/founding-spots"
 import { PlanChooser } from "@/components/pricing/plan-chooser"
+import { pilot, showPilot } from "@/content/pilot"
 import { formatEuro, founding, foundingOpen, plans, planPrice, pricingNotes, setupFee, type Plan } from "@/content/pricing"
 
 /** Contents of one plan card (the card itself, with the "Past bij jou" marking, is in PlanChooser). */
@@ -66,14 +68,24 @@ export function PricingPlans() {
               </p>
               <FoundingSpots className="mt-4" stacked />
             </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {founding.points.map((point) => (
-                <li key={point} className="flex gap-3 text-[15px] text-fg">
-                  <Check className="mt-1 size-4 shrink-0 text-accent-text" aria-hidden="true" />
-                  {point}
-                </li>
-              ))}
-            </ul>
+            <div>
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {founding.points.map((point) => (
+                  <li key={point} className="flex gap-3 text-[15px] text-fg">
+                    <Check className="mt-1 size-4 shrink-0 text-accent-text" aria-hidden="true" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+              {showPilot && (
+                <p className="mt-4 text-sm">
+                  {pilot.pricingLine}{" "}
+                  <Link href={pilot.pricingLink.href} className="text-accent-text underline underline-offset-2 hover:text-fg">
+                    {pilot.pricingLink.label}
+                  </Link>
+                </p>
+              )}
+            </div>
             <ButtonLink href="/demo" size="lg" className="w-full sm:w-auto">
               Demo aanvragen
               <ArrowRight className="size-4" aria-hidden="true" />

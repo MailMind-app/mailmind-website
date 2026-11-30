@@ -1,6 +1,7 @@
 import { faqFor } from "@/content/faq"
 import { featureLabel, getFeature, modes, roadmap, type Mode } from "@/content/features"
 import { comparison, control, dashboardShowcase, finalCta, hero, recognition, sportschoolTeaser, steps } from "@/content/home"
+import { pilot, showPilot } from "@/content/pilot"
 import { pricingSummary } from "@/content/pricing"
 import { companySummary, routes, site, socialSummary } from "@/content/site"
 import { absoluteUrl } from "@/lib/site"
@@ -36,7 +37,7 @@ ${steps.items.map((s, i) => `${i + 1}. **${s.title}** — ${s.text}`).join("\n")
 
 ## ${p(sportschoolTeaser.title)}
 
-${sportschoolTeaser.text} [${sportschoolTeaser.cta.label}](${absoluteUrl(sportschoolTeaser.cta.href)})
+${sportschoolTeaser.text}${showPilot ? ` ${pilot.homeLine}` : ""} [${sportschoolTeaser.cta.label}](${absoluteUrl(sportschoolTeaser.cta.href)})
 
 ## ${p(dashboardShowcase.title)}
 

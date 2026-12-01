@@ -16,6 +16,7 @@ import { productDemo } from "../content/product-demo.ts"
 import { mailTime, monthlyHours, workdays } from "../content/mail-time.ts"
 import { pilot, showPilot } from "../content/pilot.ts"
 import { founding, foundingSpots, plans, setupFee } from "../content/pricing.ts"
+import { sportscholen } from "../content/sportscholen.ts"
 import {
   company,
   companyAddressLine,
@@ -750,6 +751,20 @@ let ALL_SOURCES = []
     check(visibleText((await get(page)).body).includes(SETUP), `${page}: who does what during the setup`)
   }
 
+  // ── Opstarten /sportscholen (1-12): text checks 1-7 here, layout checks 8-12 in the Chrome block ──
+  {
+    const text = visibleText((await get("/sportscholen")).body)
+    for (const item of sportscholen.onboarding.items) {
+      const missing = [item.title, item.text, item.meta].filter((part) => !text.includes(part))
+      check(missing.length === 0, `/sportscholen Opstarten: step "${item.title}" shows title, text and label`, missing.join(" | "))
+    }
+    const setupCount = text.split(sportscholen.onboarding.intro).length - 1
+    check(sportscholen.onboarding.intro === SETUP && setupCount === 1, "/sportscholen Opstarten: the intro (who does what) appears exactly once", `${setupCount}x`)
+    check(!text.includes("Rens bekijkt je mail en richt MailMind in"), '/sportscholen: no "Rens bekijkt je mail en richt MailMind in"')
+    const oldTitles = ["Start in Training", "Kennisbank en inrichting"].filter((t) => text.includes(t))
+    check(oldTitles.length === 0, '/sportscholen: no "Start in Training" or "Kennisbank en inrichting"', oldTitles.join(", "))
+  }
+
   // Roadmap: features with status "binnenkort" carry no year or quarter, only the badge.
   const DATE = /\bQ[1-4]\b|\b20\d\d\b|\bbegin 20|\bkwartaal\b/i
   for (const f of roadmap) {
@@ -1164,6 +1179,53 @@ let ALL_SOURCES = []
     check(started, "hero example: the animation runs after load")
     check(heights.size === 1, "hero example: its height stays the same during the whole loop", [...heights].join(", "))
     await page.close()
+  }
+  // Opstarten /sportscholen (8-12): labels line up at 1280 px, stay inside their card at 390 px; /hoe-het-werkt has no labels.
+  {
+    const measure = async (width) => {
+      const page = await browser.newPage({ viewport: { width, height: 900 } })
+      await page.goto(`${BASE}/sportscholen`, { waitUntil: "load" })
+      await page.evaluate(() => document.querySelector("#opstarten ol").scrollIntoView({ block: "center" }))
+      await page.waitForTimeout(1500)
+      const r = await page.evaluate(() => {
+        const cards = [...document.querySelectorAll("#opstarten ol > li")].map((li) => {
+          const card = li.getBoundingClientRect()
+          const label = li.querySelector("[data-step-meta] > span")?.getBoundingClientRect()
+          return {
+            height: card.height,
+            labelTop: label?.top ?? null,
+            inside: !!label && label.left >= card.left && label.right <= card.right && label.top >= card.top && label.bottom <= card.bottom,
+          }
+        })
+        return { cards, inner: window.innerWidth, scroll: document.documentElement.scrollWidth }
+      })
+      await page.close()
+      return r
+    }
+    const spread = (values) => Math.max(...values) - Math.min(...values)
+    const wide = await measure(1280)
+    const tops = wide.cards.map((c) => c.labelTop)
+    check(
+      wide.cards.length === 4 && tops.every((t) => t !== null) && spread(tops) <= 2,
+      "1280px /sportscholen Opstarten: the four labels sit at the same height (within 2 px)",
+      tops.map((t) => t?.toFixed(1)).join(", "),
+    )
+    const heights = wide.cards.map((c) => c.height)
+    check(wide.cards.length === 4 && spread(heights) <= 2, "1280px /sportscholen Opstarten: the four cards are equally tall (within 2 px)", heights.map((h) => h.toFixed(1)).join(", "))
+    const narrow = await measure(390)
+    check(narrow.scroll <= narrow.inner, "390px /sportscholen: page has no horizontal scroll", `scrollWidth ${narrow.scroll} > ${narrow.inner}`)
+    check(
+      narrow.cards.length === 4 && narrow.cards.every((c) => c.inside),
+      "390px /sportscholen Opstarten: every label stays inside its own card",
+      narrow.cards.map((c) => c.inside).join(", "),
+    )
+    const how = (await get("/hoe-het-werkt")).body
+    const lists = [...how.matchAll(/<ol[^>]*>[\s\S]*?<\/ol>/g)].map((m) => m[0]).filter((ol) => ol.includes("step-number"))
+    check(
+      lists.length > 0 && lists.every((ol) => !ol.includes("data-step-meta") && !ol.includes("rounded-full border px-2.5")),
+      "/hoe-het-werkt: numbered-list cards carry no label (no badge in the list)",
+      `${lists.length} list(s)`,
+    )
   }
   await browser.close()
 }

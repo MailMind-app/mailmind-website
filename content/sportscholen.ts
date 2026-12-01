@@ -38,22 +38,28 @@ export const sportscholen = {
   onboarding: {
     eyebrow: "Opstarten",
     title: "Zo ga je *van start.*",
+    intro:
+      "Rens richt MailMind in: categorieën, kennisbank en doorstuurregels. Jij levert je tijden, prijzen en vaste afspraken aan en controleert of het klopt.",
     items: [
       {
         title: "Demo",
-        text: "We laten MailMind zien met mail zoals jouw sportschool die krijgt.",
+        text: "We laten MailMind zien met mails zoals jouw sportschool ze krijgt. Zo zie je meteen wat het met jullie inbox doet.",
+        meta: "Vrijblijvend",
       },
       {
         title: "Vragenlijst",
-        text: "Je vult een korte vragenlijst in: welk mailadres, wat MailMind per categorie doet, hoe je mails afsluit, je schrijfstijl en wie het aanspreekpunt is.",
+        text: "Je vertelt welk mailadres het is, hoe jullie mails afsluiten, in welke stijl jullie schrijven en wie het aanspreekpunt is.",
+        meta: "±15 minuten",
       },
       {
-        title: "Kennisbank en inrichting",
-        text: "Rens richt MailMind in: categorieën, kennisbank en doorstuurregels. Jij levert je tijden, prijzen en vaste afspraken aan en controleert of het klopt.",
+        title: "Inrichting",
+        text: "MailMind leert jullie mail kennen. In deze fase gaat er nog niets naar leden: jullie beantwoorden de mail zelf.",
+        meta: "Training · ±1 week",
       },
       {
-        title: "Start in Training",
-        text: "Training is de inrichtingsfase. Rens bekijkt je mail en richt MailMind in: categorieën, kennisbank en doorstuurregels. Jij beantwoordt je mail in die tijd zelf. Is alles goed ingesteld, dan gaat MailMind naar Semi-Live.",
+        title: "Meekijken",
+        text: "MailMind sorteert en zet antwoorden klaar. Jullie lezen na en versturen met één klik, Rens kijkt mee en stelt bij.",
+        meta: "Semi-Live · 2–4 weken",
       },
     ],
   },

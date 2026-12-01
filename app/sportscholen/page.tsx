@@ -45,6 +45,7 @@ export default function SportscholenPage() {
         id="opstarten"
         eyebrow={c.onboarding.eyebrow}
         title={c.onboarding.title}
+        intro={c.onboarding.intro}
         items={c.onboarding.items}
         columns={4}
       />

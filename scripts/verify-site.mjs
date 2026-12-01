@@ -751,9 +751,10 @@ let ALL_SOURCES = []
     check(visibleText((await get(page)).body).includes(SETUP), `${page}: who does what during the setup`)
   }
 
-  // ── Opstarten /sportscholen (1-12): text checks 1-7 here, layout checks 8-12 in the Chrome block ──
+  // ── Opstarten /sportscholen (1-13): text checks 1-7 and 13 here, layout checks 8-12 in the Chrome block ──
   {
-    const text = visibleText((await get("/sportscholen")).body)
+    const html = (await get("/sportscholen")).body
+    const text = visibleText(html)
     for (const item of sportscholen.onboarding.items) {
       const missing = [item.title, item.text, item.meta].filter((part) => !text.includes(part))
       check(missing.length === 0, `/sportscholen Opstarten: step "${item.title}" shows title, text and label`, missing.join(" | "))
@@ -763,6 +764,16 @@ let ALL_SOURCES = []
     check(!text.includes("Rens bekijkt je mail en richt MailMind in"), '/sportscholen: no "Rens bekijkt je mail en richt MailMind in"')
     const oldTitles = ["Start in Training", "Kennisbank en inrichting"].filter((t) => text.includes(t))
     check(oldTitles.length === 0, '/sportscholen: no "Start in Training" or "Kennisbank en inrichting"', oldTitles.join(", "))
+    // 13: the labels use the accent badge, never the orange "soon" tone (that means "not available yet").
+    const stepsList = html.match(/<section[^>]*id="opstarten"[\s\S]*?(<ol[^>]*>[\s\S]*?<\/ol>)/)?.[1] ?? ""
+    const metas = [...stepsList.matchAll(/<div[^>]*data-step-meta[^>]*>[\s\S]*?<\/div>/g)].map((m) => m[0])
+    check(
+      metas.length === sportscholen.onboarding.items.length &&
+        !/text-warning|bg-warning-soft/.test(stepsList) &&
+        metas.every((m) => m.includes("text-accent-text")),
+      "/sportscholen Opstarten: labels in the accent tone, no orange soon tone in the list",
+      `${metas.length} label(s)`,
+    )
   }
 
   // Roadmap: features with status "binnenkort" carry no year or quarter, only the badge.

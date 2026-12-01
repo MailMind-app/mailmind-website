@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react"
 import { Badge } from "@/components/primitives/badge"
 import { SectionHeading } from "@/components/primitives/section-heading"
 
-/** meta: optional short label at the bottom of the card (e.g. duration or phase), in the "Binnenkort"-badge style. */
+/** meta: optional short label at the bottom of the card (e.g. duration or phase), as an accent badge. Not the orange 'soon' tone: that means 'not available yet'. */
 export type NumberedItem = { title: string; text: string; extra?: ReactNode; meta?: string }
 
 /** Section with numbered cards (step marker, title and text side by side). */
@@ -49,12 +49,9 @@ export function NumberedList({
                 <p className="mt-2">{item.text}</p>
                 {item.extra}
                 {item.meta && (
-                  // Same badge as "Binnenkort" (SoonBadge in feature-title.tsx). On xl the labels line up at the bottom.
+                  // Accent badge, text only. On xl the labels line up at the bottom.
                   <div data-step-meta className="pt-5 xl:mt-auto">
-                    <Badge tone="soon">
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-                      {item.meta}
-                    </Badge>
+                    <Badge tone="accent">{item.meta}</Badge>
                   </div>
                 )}
               </div>

@@ -775,6 +775,21 @@ let ALL_SOURCES = []
     const soon = units.filter(([, text]) => /binnenkort|in ontwikkeling/i.test(text)).map(([label]) => label)
     check(units.length > 0 && soon.length === 0, 'nowhere "Tweestapsverificatie" or "2FA" with "Binnenkort", "In ontwikkeling" or a soon badge', soon.join(", ") || "no mention found")
     check(getFeature("2fa").status === "bestaat", 'content/features.ts: "2fa" has status "bestaat"')
+
+    // Not mandatory for customers (15-12): no "verplicht" in the same card, list item, paragraph or text line.
+    // HTML is split at the end of each block, but a <dt> stays with its <dd> and a heading with the text below it.
+    const TFA = /tweestapsverificatie|\b2fa\b|extra code/i
+    const blocks = sources.flatMap(([label, body]) => {
+      if (label.startsWith("content/")) return body.split(/^ *\},?\r?$/m).map((block) => [label, block])
+      if (!label.endsWith("(HTML)")) return body.split("\n").map((line) => [label, line])
+      return [
+        ...withoutScripts(body).split(/<\/(?:dd|li|p|section|div)>/).map((block) => [label, visibleText(block)]),
+        ...[...body.matchAll(/<meta[^>]*content="([^"]*)"/g)].map((m) => [`${label} meta`, m[1]]),
+        ...jsonLdBlocks(body).flatMap((b) => [...b.matchAll(/"(?:[^"\\]|\\.)*"/g)].map((m) => [`${label} JSON-LD`, m[0]])),
+      ]
+    }).filter(([, text]) => TFA.test(text))
+    const mandatory = blocks.filter(([, text]) => /verplicht/i.test(text)).map(([label]) => label)
+    check(blocks.length > 0 && mandatory.length === 0, 'nowhere "verplicht" in the same card or sentence as "Tweestapsverificatie", "2FA" or "extra code"', [...new Set(mandatory)].join(", ") || "no mention found")
   }
 
   // /veiligheid (15-12): two-step verification, retention and back-up cards. The terms come from the privacy statement.

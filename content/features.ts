@@ -92,7 +92,7 @@ export const features: Feature[] = [
   {
     id: "2fa",
     title: "Tweestapsverificatie",
-    description: "Inloggen op het dashboard kan met een extra code uit een app op je telefoon. Voor beheerders is dat verplicht.",
+    description: "Inloggen op het dashboard kan met een extra code uit een app op je telefoon.",
     status: "bestaat",
   },
 

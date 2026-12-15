@@ -27,7 +27,7 @@ export const security = {
       { title: "Spam- en phishingfilter", text: "Spam en phishing worden eruit gefilterd." },
       {
         title: "Tweestapsverificatie",
-        text: "Inloggen op het dashboard kan met een extra code uit een app op je telefoon. Voor beheerders is dat verplicht.",
+        text: "Inloggen op het dashboard kan met een extra code uit een app op je telefoon.",
       },
     ],
   },

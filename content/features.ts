@@ -89,6 +89,12 @@ export const features: Feature[] = [
     description: "Overzicht, statistieken, logs en de kennisbank op één plek, met een eigen weergave voor medewerkers.",
     status: "bestaat",
   },
+  {
+    id: "2fa",
+    title: "Tweestapsverificatie",
+    description: "Inloggen op het dashboard kan met een extra code uit een app op je telefoon. Voor beheerders is dat verplicht.",
+    status: "bestaat",
+  },
 
   // ── Binnenkort ──
   {
@@ -96,12 +102,6 @@ export const features: Feature[] = [
     title: "Live-modus",
     description:
       "MailMind verstuurt zelf antwoorden op mailtypes die aantoonbaar goed gaan. Per categorie aan te zetten, met noodstop.",
-    status: "binnenkort",
-  },
-  {
-    id: "2fa",
-    title: "Tweestapsverificatie",
-    description: "Een extra beveiligingsstap bij het inloggen op het dashboard.",
     status: "binnenkort",
   },
   {

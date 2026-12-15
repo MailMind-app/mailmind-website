@@ -14,6 +14,7 @@ import { getFeature, roadmap } from "../content/features.ts"
 import { helper, whatsappUrl } from "../content/helper.ts"
 import { productDemo } from "../content/product-demo.ts"
 import { mailTime, monthlyHours, workdays } from "../content/mail-time.ts"
+import { privacyPage } from "../content/pages.ts"
 import { pilot, showPilot } from "../content/pilot.ts"
 import { founding, foundingSpots, plans, setupFee } from "../content/pricing.ts"
 import { sportscholen } from "../content/sportscholen.ts"
@@ -743,11 +744,10 @@ let ALL_SOURCES = []
     check(hits.length === 0, `nowhere: "${phrase}"`, hits.join(", "))
   }
 
-  // Storage location (15-12): wherever "Helsinki" is named, the back-ups in "Duitsland" are named in the same section.
-  // Units: each <section> (or the whole page when "Helsinki" sits outside one), each meta description,
-  // each JSON-LD string, and each heading block in llms.txt and Markdown.
-  {
-    const units = sources
+  // Every piece of text that matches the pattern, as [label, text]: each <section> (or the whole page when the match
+  // sits outside one), each meta description, each JSON-LD string, and each heading block in llms.txt and Markdown.
+  const unitsWith = (pattern) =>
+    sources
       .filter(([label]) => !label.startsWith("content/"))
       .flatMap(([label, body]) => {
         if (!label.endsWith("(HTML)")) return body.split(/^(?=#{1,6} )/m).map((block) => [label, block])
@@ -755,14 +755,61 @@ let ALL_SOURCES = []
         const outside = visibleText(markup.replace(/<section[\s\S]*?<\/section>/g, " "))
         return [
           ...[...markup.matchAll(/<section[\s\S]*?<\/section>/g)].map((m) => [label, visibleText(m[0])]),
-          ...(outside.includes("Helsinki") ? [[label, visibleText(markup)]] : []),
+          ...(pattern.test(outside) ? [[label, visibleText(markup)]] : []),
           ...[...markup.matchAll(/<meta[^>]*content="([^"]*)"/g)].map((m) => [`${label} meta`, m[1]]),
           ...jsonLdBlocks(body).flatMap((b) => [...b.matchAll(/"(?:[^"\\]|\\.)*"/g)].map((m) => [`${label} JSON-LD`, m[0]])),
         ]
       })
-      .filter(([, text]) => text.includes("Helsinki"))
+      .filter(([, text]) => pattern.test(text))
+
+  // Storage location (15-12): wherever "Helsinki" is named, the back-ups in "Duitsland" are named in the same section.
+  {
+    const units = unitsWith(/Helsinki/)
     const missing = units.filter(([, text]) => !text.includes("Duitsland")).map(([label]) => label)
     check(units.length > 0 && missing.length === 0, 'everywhere "Helsinki" is named, "Duitsland" (back-ups) is named in the same section', missing.join(", ") || "no mention found")
+  }
+
+  // Two-step verification is live (15-12): never next to "Binnenkort" (also the text of the soon badge) or "In ontwikkeling".
+  {
+    const units = unitsWith(/tweestapsverificatie|\b2fa\b/i)
+    const soon = units.filter(([, text]) => /binnenkort|in ontwikkeling/i.test(text)).map(([label]) => label)
+    check(units.length > 0 && soon.length === 0, 'nowhere "Tweestapsverificatie" or "2FA" with "Binnenkort", "In ontwikkeling" or a soon badge', soon.join(", ") || "no mention found")
+    check(getFeature("2fa").status === "bestaat", 'content/features.ts: "2fa" has status "bestaat"')
+  }
+
+  // /veiligheid (15-12): two-step verification, retention and back-up cards. The terms come from the privacy statement.
+  {
+    const html = (await get("/veiligheid")).body
+    const cards = (id) => {
+      const section = html.match(new RegExp(`<section[^>]*aria-labelledby="${id}-title"[\\s\\S]*?</section>`))?.[0] ?? ""
+      return [...section.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)].map((m) => ({ title: visibleText(m[1]), text: visibleText(m[2]) }))
+    }
+    const follows = (list, before, titles) => {
+      const i = list.findIndex((c) => c.title === before)
+      return i !== -1 && titles.every((title, n) => list[i + 1 + n]?.title === title)
+    }
+    const control = cards("controle")
+    const data = cards("data")
+    check(follows(control, "Spam- en phishingfilter", ["Tweestapsverificatie"]), '/veiligheid: card "Tweestapsverificatie" after "Spam- en phishingfilter"', control.map((c) => c.title).join(" | "))
+    check(follows(data, "Opslag in de EU", ["Bewaartermijn", "Elke nacht een back-up"]), '/veiligheid: cards "Bewaartermijn" and "Elke nacht een back-up" after "Opslag in de EU"', data.map((c) => c.title).join(" | "))
+
+    const retention = privacyPage.sections.find((s) => s.title === "Hoe lang we gegevens bewaren").paragraphs.join(" ")
+    const term = retention.match(/afgehandeld, bewaren we standaard (\d+) maanden/)?.[1]
+    const [, min, max] = retention.match(/van (\d+) tot (\d+) maanden/) ?? []
+    const backup = retention.match(/maximaal (\d+) dagen in een back-up/)?.[1]
+    const textOf = (title) => data.find((c) => c.title === title)?.text ?? ""
+    check(
+      Boolean(term && min && max) && textOf("Bewaartermijn").includes(`na ${term} maanden`) && textOf("Bewaartermijn").includes(`van ${min} tot ${max} maanden`),
+      `/veiligheid: "Bewaartermijn" matches the privacy statement (${term} months, ${min} to ${max})`,
+      textOf("Bewaartermijn"),
+    )
+    check(
+      Boolean(backup) && textOf("Elke nacht een back-up").includes(`maximaal ${backup} dagen`),
+      `/veiligheid: "Elke nacht een back-up" matches the privacy statement (${backup} days)`,
+      textOf("Elke nacht een back-up"),
+    )
+    const banned = [/\brestic\b/i, /storage ?box/i, /falkenstein/i, /verwerkt in de EU/i, /in ontwikkeling/i].filter((p) => p.test(html)).map(String)
+    check(banned.length === 0, '/veiligheid: no "restic", "Storage Box", "Falkenstein", "verwerkt in de EU" or "In ontwikkeling"', banned.join(", "))
   }
 
   check(visibleText((await get("/hoe-het-werkt")).body).includes("inrichtingsfase"), '/hoe-het-werkt mentions "inrichtingsfase"')

@@ -84,7 +84,7 @@ export const routes: Route[] = [
     title: "Hoe het werkt",
     description:
       "Zo werkt MailMind: mailbox koppelen via IMAP, samen de kennisbank vullen, en jij keurt elk concept goed. Met de roadmap van wat er binnenkort bij komt.",
-    lastModified: "2026-11-12",
+    lastModified: "2026-12-15",
     priority: 0.9,
   },
   {

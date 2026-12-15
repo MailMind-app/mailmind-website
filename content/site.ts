@@ -76,7 +76,7 @@ export const routes: Route[] = [
     path: "/",
     title: "Home",
     description: site.description,
-    lastModified: "2026-11-12",
+    lastModified: "2026-12-15",
     priority: 1,
   },
   {
@@ -108,8 +108,8 @@ export const routes: Route[] = [
     path: "/veiligheid",
     title: "Veiligheid en privacy",
     description:
-      "Een mens keurt elk concept goed, elke beslissing staat in het beslislog. Opslag in de EU (Helsinki). AI-verwerking via OpenAI, mogelijk in de VS.",
-    lastModified: "2026-11-12",
+      "Een mens keurt elk concept goed, met een beslislog per mail. Opslag in de EU (Finland en Duitsland). AI-verwerking via OpenAI, mogelijk in de VS.",
+    lastModified: "2026-12-15",
     priority: 0.8,
   },
   {
@@ -139,7 +139,7 @@ export const routes: Route[] = [
     path: "/privacy",
     title: "Privacyverklaring",
     description:
-      "Hoe MailMind met persoonsgegevens omgaat, welke subverwerkers er zijn en wat je rechten zijn. Opslag in de EU (Helsinki). AI-verwerking via OpenAI, mogelijk in de VS.",
+      "Hoe we met je gegevens omgaan, onze subverwerkers en je rechten. Opslag in de EU (Finland en Duitsland). AI-verwerking via OpenAI, mogelijk in de VS.",
     lastModified: "2026-12-15",
     priority: 0.4,
   },

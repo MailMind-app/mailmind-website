@@ -31,7 +31,7 @@ export const security = {
     eyebrow: "Data",
     title: "Waar je data *staat.*",
     points: [
-      { title: "Opslag in de EU", text: "Je mail wordt opgeslagen op servers in Helsinki (Finland)." },
+      { title: "Opslag in de EU", text: "Je mail wordt opgeslagen op servers in Helsinki (Finland). Back-ups staan in een tweede datacenter in Duitsland. Beide datacenters liggen in de EU." },
       {
         title: "AI-verwerking via de OpenAI API",
         text: "Voor het sorteren en de concepten verwerkt OpenAI de tekst; dat kan in de Verenigde Staten gebeuren, op basis van standaardcontractbepalingen. OpenAI gebruikt deze gegevens niet om modellen te trainen.",

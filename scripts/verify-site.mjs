@@ -743,6 +743,28 @@ let ALL_SOURCES = []
     check(hits.length === 0, `nowhere: "${phrase}"`, hits.join(", "))
   }
 
+  // Storage location (15-12): wherever "Helsinki" is named, the back-ups in "Duitsland" are named in the same section.
+  // Units: each <section> (or the whole page when "Helsinki" sits outside one), each meta description,
+  // each JSON-LD string, and each heading block in llms.txt and Markdown.
+  {
+    const units = sources
+      .filter(([label]) => !label.startsWith("content/"))
+      .flatMap(([label, body]) => {
+        if (!label.endsWith("(HTML)")) return body.split(/^(?=#{1,6} )/m).map((block) => [label, block])
+        const markup = withoutScripts(body)
+        const outside = visibleText(markup.replace(/<section[\s\S]*?<\/section>/g, " "))
+        return [
+          ...[...markup.matchAll(/<section[\s\S]*?<\/section>/g)].map((m) => [label, visibleText(m[0])]),
+          ...(outside.includes("Helsinki") ? [[label, visibleText(markup)]] : []),
+          ...[...markup.matchAll(/<meta[^>]*content="([^"]*)"/g)].map((m) => [`${label} meta`, m[1]]),
+          ...jsonLdBlocks(body).flatMap((b) => [...b.matchAll(/"(?:[^"\\]|\\.)*"/g)].map((m) => [`${label} JSON-LD`, m[0]])),
+        ]
+      })
+      .filter(([, text]) => text.includes("Helsinki"))
+    const missing = units.filter(([, text]) => !text.includes("Duitsland")).map(([label]) => label)
+    check(units.length > 0 && missing.length === 0, 'everywhere "Helsinki" is named, "Duitsland" (back-ups) is named in the same section', missing.join(", ") || "no mention found")
+  }
+
   check(visibleText((await get("/hoe-het-werkt")).body).includes("inrichtingsfase"), '/hoe-het-werkt mentions "inrichtingsfase"')
 
   // Setup: Rens sets MailMind up, the customer supplies the facts and checks them.
@@ -1110,7 +1132,7 @@ let ALL_SOURCES = []
   check(notes.includes("Opzeggingen en betalingen gaan altijd naar een mens"), 'hero notes: "Opzeggingen en betalingen gaan altijd naar een mens"', notes)
   // Storage and AI facts stay on the homepage, at the security line with the lock.
   const text = visibleText(html)
-  check(text.includes("Helsinki"), 'homepage still mentions "Helsinki"')
+  check(text.includes("Opslag in de EU (Finland en Duitsland)"), 'homepage security line: "Opslag in de EU (Finland en Duitsland)"')
   check(text.includes("niet gebruikt om AI te trainen"), 'homepage still says "niet gebruikt om AI te trainen"')
 }
 

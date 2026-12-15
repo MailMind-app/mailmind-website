@@ -32,7 +32,7 @@ export const faq: FaqItem[] = [
   {
     question: "Waar wordt mijn data opgeslagen?",
     answer:
-      "Je mail wordt opgeslagen op servers in Helsinki (Finland). Voor het sorteren en de concepten verwerkt OpenAI de tekst; dat kan in de Verenigde Staten gebeuren, op basis van standaardcontractbepalingen. OpenAI gebruikt deze gegevens niet om modellen te trainen.",
+      "Je mail wordt opgeslagen op servers in Helsinki (Finland). Back-ups staan in een tweede datacenter in Duitsland. Beide datacenters liggen in de EU. Voor het sorteren en de concepten verwerkt OpenAI de tekst; dat kan in de Verenigde Staten gebeuren, op basis van standaardcontractbepalingen. OpenAI gebruikt deze gegevens niet om modellen te trainen.",
     pages: ["home"],
   },
   {

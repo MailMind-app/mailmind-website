@@ -112,7 +112,7 @@ export const privacyPage = {
     title: "Hoe we met je *gegevens* omgaan.",
     intro: "Hoe MailMind omgaat met persoonsgegevens op deze website en in de MailMind-dienst.",
   },
-  lastUpdated: "12 november 2026",
+  lastUpdated: "15 december 2026",
   sections: [
     {
       title: "Wie we zijn",
@@ -141,7 +141,7 @@ export const privacyPage = {
     {
       title: "Waar gegevens staan",
       paragraphs: [
-        "Je mail wordt opgeslagen op servers in Helsinki (Finland). Het dashboard draait op dezelfde infrastructuur.",
+        "Je mail wordt opgeslagen op servers in Helsinki (Finland). Het dashboard draait op dezelfde infrastructuur. Elke nacht maken we daarnaast een versleutelde back-up op een tweede plek, in een datacenter in Duitsland. Beide datacenters liggen in de EU.",
         "Voor het sorteren en de concepten verwerkt OpenAI de tekst; dat kan in de Verenigde Staten gebeuren, op basis van standaardcontractbepalingen. OpenAI gebruikt deze gegevens niet om modellen te trainen.",
       ],
     },
@@ -149,7 +149,10 @@ export const privacyPage = {
       title: "Hoe lang we gegevens bewaren",
       paragraphs: [
         "Demo-aanvragen, vragen via het vraagformulier, WhatsApp-berichten en mail aan MailMind bewaren we tot 12 maanden na het laatste contact.",
-        "Na het einde van de overeenkomst kies je binnen 30 dagen of je je gegevens terugkrijgt of dat we ze wissen. Daarna wissen we alles.",
+        "Mail van klanten die is afgehandeld, bewaren we standaard 12 maanden. Daarna verwijderen we die automatisch, met bijlagen en alles wat erbij hoort. Per klant kan dat een andere termijn zijn, van 3 tot 24 maanden; dat staat in de verwerkersovereenkomst. Mail die nog niet is afgehandeld, blijft staan tot dat wel zo is.",
+        "Logboeken met verwerkingsgegevens, zoals inlogpogingen en wie wat heeft gedaan in het dashboard, bewaren we maximaal 24 maanden. IP-adressen daarin verwijderen we na 12 maanden.",
+        "We maken elke dag back-ups, alleen om de dienst te kunnen herstellen. Wat we verwijderen, kan daardoor nog maximaal 30 dagen in een back-up staan. Daarna is het ook daar weg.",
+        "Na het einde van de overeenkomst kies je binnen 30 dagen of je je gegevens terugkrijgt of dat we ze wissen. Daarna wissen we alles van je bedrijf, behalve een vastlegging zonder persoonsgegevens dat we gewist hebben. In back-ups staan je gegevens dan nog maximaal 30 dagen.",
       ],
     },
     {

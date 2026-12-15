@@ -822,11 +822,11 @@ let ALL_SOURCES = []
     {
       const service = visibleText(html.match(/data-subprocessor-group="dienst"[\s\S]*?<\/table>/)?.[0] ?? "")
       check(service.includes("Hetzner Online GmbH"), `${page}: "Hetzner Online GmbH" under "Voor de MailMind-dienst (je mail)"`)
-      check(service.includes("Servers in het datacenter in Helsinki, Finland."), `${page}: Hetzner's role names the datacenter in Helsinki`)
+      check(service.includes("Servers in een datacenter in Helsinki, Finland, en back-ups in een datacenter in Duitsland."), `${page}: Hetzner's role names the datacenter in Helsinki and the back-ups in Germany`)
     }
     if (page === "/privacy") {
       check(
-        text.includes("Na het einde van de overeenkomst kies je binnen 30 dagen of je je gegevens terugkrijgt of dat we ze wissen. Daarna wissen we alles."),
+        text.includes("Na het einde van de overeenkomst kies je binnen 30 dagen of je je gegevens terugkrijgt of dat we ze wissen. Daarna wissen we alles van je bedrijf, behalve een vastlegging zonder persoonsgegevens dat we gewist hebben. In back-ups staan je gegevens dan nog maximaal 30 dagen."),
         "/privacy: retention after the agreement matches the verwerkersovereenkomst",
       )
     }

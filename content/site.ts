@@ -140,7 +140,7 @@ export const routes: Route[] = [
     title: "Privacyverklaring",
     description:
       "Hoe MailMind met persoonsgegevens omgaat, welke subverwerkers er zijn en wat je rechten zijn. Opslag in de EU (Helsinki). AI-verwerking via OpenAI, mogelijk in de VS.",
-    lastModified: "2026-11-12",
+    lastModified: "2026-12-15",
     priority: 0.4,
   },
 ]
@@ -227,8 +227,8 @@ export const subprocessors: Subprocessor[] = [
   {
     group: "dienst",
     name: "Hetzner Online GmbH",
-    role: "Servers in het datacenter in Helsinki, Finland.",
-    location: "EU (Helsinki, Finland)",
+    role: "Servers in een datacenter in Helsinki, Finland, en back-ups in een datacenter in Duitsland.",
+    location: "EU (Finland en Duitsland)",
   },
   {
     group: "dienst",

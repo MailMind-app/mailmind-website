@@ -109,7 +109,7 @@ export const routes: Route[] = [
     title: "Veiligheid en privacy",
     description:
       "Een mens keurt elk concept goed, met een beslislog per mail. Opslag in de EU (Finland en Duitsland). AI-verwerking via OpenAI, mogelijk in de VS.",
-    lastModified: "2026-12-15",
+    lastModified: "2026-12-18",
     priority: 0.8,
   },
   {
@@ -140,7 +140,7 @@ export const routes: Route[] = [
     title: "Privacyverklaring",
     description:
       "Hoe we met je gegevens omgaan, onze subverwerkers en je rechten. Opslag in de EU (Finland en Duitsland). AI-verwerking via OpenAI, mogelijk in de VS.",
-    lastModified: "2026-12-15",
+    lastModified: "2026-12-18",
     priority: 0.4,
   },
 ]
@@ -217,12 +217,18 @@ export const footerCookies = { label: "Geen trackingcookies", href: "/privacy#co
 export type SubprocessorGroup = "dienst" | "website"
 export type Subprocessor = { name: string; role: string; location: string; group: SubprocessorGroup }
 
-/** Kopjes boven de subverwerkers op /veiligheid, /privacy en in llms.txt, in deze volgorde. */
-export const subprocessorGroups: { id: SubprocessorGroup; title: string }[] = [
-  { id: "dienst", title: "Voor de MailMind-dienst (je mail)" },
+/** Kopjes boven de subverwerkers op /veiligheid, /privacy en in llms.txt, in deze volgorde. `note`: zin direct onder de tabel. */
+export const subprocessorGroups: { id: SubprocessorGroup; title: string; note?: string }[] = [
+  {
+    id: "dienst",
+    title: "Voor de MailMind-dienst (je mail)",
+    note: "De mailbox van je bedrijf staat bij de aanbieder die je bedrijf zelf heeft gekozen. Die aanbieder is geen subverwerker van MailMind.",
+  },
   { id: "website", title: "Alleen voor deze website" },
 ]
 
+// De groep "dienst" volgt het privacybeleid van het dashboard, punt 4 (besluit 17-12):
+// https://dashboard.mailmind.nl/dashboard/privacybeleid/
 export const subprocessors: Subprocessor[] = [
   {
     group: "dienst",
@@ -238,8 +244,14 @@ export const subprocessors: Subprocessor[] = [
   },
   {
     group: "dienst",
+    name: "Brevo (Sendinblue SAS)",
+    role: "Verstuurt meldingen en mail vanuit het dashboard, en antwoorden voor bedrijven zonder eigen verzendserver.",
+    location: "EU",
+  },
+  {
+    group: "dienst",
     name: "Microsoft Ireland Operations Ltd.",
-    role: "Microsoft 365. Exchange-gegevens staan in de EU/EFTA met Nederland als toegewezen geografie; volgens de verwerkersovereenkomst van Microsoft kan verwerking ook in de Verenigde Staten plaatsvinden.",
+    role: "Onze eigen mailbox, waar supportberichten en meldingen aan MailMind binnenkomen.",
     location: "EU/EFTA (Nederland); verwerking ook in de Verenigde Staten mogelijk",
   },
   {

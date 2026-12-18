@@ -38,6 +38,7 @@ export function SubprocessorList() {
               </tbody>
             </table>
           </div>
+          {group.note && <p className="mt-4 text-[15px]">{group.note}</p>}
         </div>
       ))}
     </div>

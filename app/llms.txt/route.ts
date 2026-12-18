@@ -20,7 +20,8 @@ function body() {
         subprocessors
           .filter((s) => s.group === g.id)
           .map((s) => `- ${s.name} (${s.location}): ${s.role}`)
-          .join("\n"),
+          .join("\n") +
+        (g.note ? `\n\n${g.note}` : ""),
     )
     .join("\n\n")
 

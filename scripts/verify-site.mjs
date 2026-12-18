@@ -922,6 +922,77 @@ let ALL_SOURCES = []
   }
 }
 
+// ── Subverwerkers gelijk aan het dashboard (besluit 17-12): Brevo erbij, Microsoft alleen voor de eigen mailbox van MailMind ──
+// The texts are written out here on purpose: reading them from content/site.ts would let a removed row or sentence pass.
+{
+  const BREVO = {
+    name: "Brevo (Sendinblue SAS)",
+    role: "Verstuurt meldingen en mail vanuit het dashboard, en antwoorden voor bedrijven zonder eigen verzendserver.",
+    location: "EU",
+  }
+  const MICROSOFT = {
+    name: "Microsoft Ireland Operations Ltd.",
+    role: "Onze eigen mailbox, waar supportberichten en meldingen aan MailMind binnenkomen.",
+    location: "EU/EFTA (Nederland); verwerking ook in de Verenigde Staten mogelijk",
+  }
+  const SERVICE = ["Hetzner Online GmbH", "OpenAI Ireland Ltd.", BREVO.name, MICROSOFT.name]
+  const NOTE =
+    "De mailbox van je bedrijf staat bij de aanbieder die je bedrijf zelf heeft gekozen. Die aanbieder is geen subverwerker van MailMind."
+
+  // Per group: the rows as [name, role, location], and the text between its table and the next group or the section end.
+  const groupsOf = (html) =>
+    [...withoutScripts(html).matchAll(/data-subprocessor-group="(\w+)"([\s\S]*?)<\/table>([\s\S]*?)(?=<div[^>]*data-subprocessor-group=|<\/section>)/g)].map((m) => ({
+      id: m[1],
+      rows: [...m[2].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)]
+        .map((row) => [...row[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((cell) => visibleText(cell[1])))
+        .slice(1),
+      below: visibleText(m[3]),
+    }))
+
+  const lists = {}
+  for (const page of ["/privacy", "/veiligheid"]) {
+    const groups = groupsOf((await get(page)).body)
+    lists[page] = groups.map(({ id, rows }) => ({ id, rows }))
+    const service = groups.find((g) => g.id === "dienst") ?? { rows: [], below: "" }
+    const names = service.rows.map((r) => r[0])
+    check(names.join("|") === SERVICE.join("|"), `${page}: service group is Hetzner, OpenAI, Brevo, Microsoft, in that order`, names.join(", ") || "no rows found")
+    for (const sp of [BREVO, MICROSOFT]) {
+      const row = service.rows.find((r) => r[0] === sp.name) ?? []
+      check(row[1] === sp.role && row[2] === sp.location, `${page}: role and location of ${sp.name} match the dashboard`, row.join(" | ") || "row missing")
+    }
+    check(service.below.startsWith(NOTE), `${page}: "Die aanbieder is geen subverwerker van MailMind." directly below the service table`, service.below.slice(0, 120) || "nothing below the table")
+  }
+  check(
+    lists["/privacy"].length === 2 && JSON.stringify(lists["/privacy"]) === JSON.stringify(lists["/veiligheid"]),
+    "/privacy and /veiligheid show the same list of subprocessors",
+  )
+
+  const llms = (await get("/llms.txt")).body
+  check(llms.includes(`- ${BREVO.name} (${BREVO.location}): ${BREVO.role}`), "llms.txt: Brevo with role and location")
+  check(llms.includes(NOTE), 'llms.txt: "Die aanbieder is geen subverwerker van MailMind."')
+
+  // Microsoft never in the same table row or sentence as customer mail, except in the denial.
+  const DENIAL = /Niet voor de mail van je bedrijf\.?/g
+  const CUSTOMER_MAIL = /klantmail|\bje mail\b|mail van (je bedrijf|klanten)|Exchange/i
+  const sentences = (text) => text.split(/(?<=[.!?])\s+(?=[A-Z‘“"])/)
+  const units = ALL_SOURCES.flatMap(([label, body]) => {
+    if (!label.endsWith("(HTML)")) return body.split("\n").flatMap((line) => (line.startsWith("- ") ? [line] : sentences(line))).map((t) => [label, t])
+    const markup = withoutScripts(body)
+    return [
+      ...[...markup.matchAll(/<tr[^>]*>[\s\S]*?<\/tr>/g)].map((m) => visibleText(m[0])),
+      ...markup.split(/<\/(?:p|li|dd|dt|td|th|h[1-6]|div|section)>/).flatMap((block) => sentences(visibleText(block))),
+      ...[...markup.matchAll(/<meta[^>]*content="([^"]*)"/g)].flatMap((m) => sentences(m[1])),
+      ...jsonLdBlocks(body).flatMap((b) => [...b.matchAll(/"(?:[^"\\]|\\.)*"/g)].flatMap((m) => sentences(m[0]))),
+    ].map((t) => [label, t])
+  }).filter(([, text]) => text.includes("Microsoft"))
+  const wrong = units.filter(([, text]) => CUSTOMER_MAIL.test(text.replace(DENIAL, "")))
+  check(
+    units.length > 0 && wrong.length === 0,
+    'nowhere "Microsoft" in the same row or sentence as customer mail',
+    wrong.map(([label, text]) => `${label}: ${text.slice(0, 100)}`).join(" | ") || "no mention found",
+  )
+}
+
 // ── Pilotbewijs Bushido (akkoord 24-11): verleden tijd, alleen op /sportscholen#pilot, homepage, founding-kaart en llms.txt ──
 {
   check(showPilot, "pilot: showPilot is true")

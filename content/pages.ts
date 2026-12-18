@@ -112,7 +112,7 @@ export const privacyPage = {
     title: "Hoe we met je *gegevens* omgaan.",
     intro: "Hoe MailMind omgaat met persoonsgegevens op deze website en in de MailMind-dienst.",
   },
-  lastUpdated: "15 december 2026",
+  lastUpdated: "18 december 2026",
   sections: [
     {
       title: "Wie we zijn",

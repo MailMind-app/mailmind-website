@@ -708,7 +708,7 @@ let ALL_SOURCES = []
 {
   const INSIGHT =
     "Tijdens de inrichting bekijk ik (Rens) je mail. Dat is nodig om categorieën, kennisbank en doorstuurregels goed in te stellen. Dit is vastgelegd in de verwerkersovereenkomst."
-  const GROUP_TITLES = ["Voor de MailMind-dienst (je mail)", "Alleen voor deze website"]
+  const GROUP_TITLES = ["Voor de MailMind-dienst", "Alleen voor deze website"]
   const BANNED = [
     ["jullie antwoorden zelf vanuit je eigen mailprogramma", /jullie antwoorden zelf vanuit je eigen mailprogramma/i],
     ["variant: antwoord(t) zelf vanuit het/je eigen mailprogramma", /antwoord\w* (nog )?zelf vanuit (je|het) eigen mailprogramma/i],
@@ -905,7 +905,7 @@ let ALL_SOURCES = []
     // Hetzner stays in the subprocessor list under the service group; only the short texts drop the name.
     {
       const service = visibleText(html.match(/data-subprocessor-group="dienst"[\s\S]*?<\/table>/)?.[0] ?? "")
-      check(service.includes("Hetzner Online GmbH"), `${page}: "Hetzner Online GmbH" under "Voor de MailMind-dienst (je mail)"`)
+      check(service.includes("Hetzner Online GmbH"), `${page}: "Hetzner Online GmbH" under "Voor de MailMind-dienst"`)
       check(service.includes("Servers in een datacenter in Helsinki, Finland, en back-ups in een datacenter in Duitsland."), `${page}: Hetzner's role names the datacenter in Helsinki and the back-ups in Germany`)
     }
     if (page === "/privacy") {
@@ -938,6 +938,9 @@ let ALL_SOURCES = []
   const SERVICE = ["Hetzner Online GmbH", "OpenAI Ireland Ltd.", BREVO.name, MICROSOFT.name]
   const NOTE =
     "De mailbox van je bedrijf staat bij de aanbieder die je bedrijf zelf heeft gekozen. Die aanbieder is geen subverwerker van MailMind."
+  // Literally the dashboard's sentence about the basis for transfers (18-12).
+  const TRANSFER =
+    "Gaan gegevens naar een land buiten de Europese Economische Ruimte, dan gebeurt dat op basis van de standaardcontractbepalingen van de Europese Commissie of een adequaatheidsbesluit."
 
   // Per group: the rows as [name, role, location], and the text between its table and the next group or the section end.
   const groupsOf = (html) =>
@@ -951,7 +954,10 @@ let ALL_SOURCES = []
 
   const lists = {}
   for (const page of ["/privacy", "/veiligheid"]) {
-    const groups = groupsOf((await get(page)).body)
+    const html = (await get(page)).body
+    const groups = groupsOf(html)
+    const captions = [...html.matchAll(/<caption[^>]*>([\s\S]*?)<\/caption>/g)].map((m) => visibleText(m[1]))
+    check(captions.includes("Subverwerkers van MailMind: Voor de MailMind-dienst"), `${page}: caption "Subverwerkers van MailMind: Voor de MailMind-dienst"`, captions.join(" | "))
     lists[page] = groups.map(({ id, rows }) => ({ id, rows }))
     const service = groups.find((g) => g.id === "dienst") ?? { rows: [], below: "" }
     const names = service.rows.map((r) => r[0])
@@ -961,6 +967,7 @@ let ALL_SOURCES = []
       check(row[1] === sp.role && row[2] === sp.location, `${page}: role and location of ${sp.name} match the dashboard`, row.join(" | ") || "row missing")
     }
     check(service.below.startsWith(NOTE), `${page}: "Die aanbieder is geen subverwerker van MailMind." directly below the service table`, service.below.slice(0, 120) || "nothing below the table")
+    check(service.below === `${NOTE} ${TRANSFER}`, `${page}: the sentence about transfers outside the EEA directly below it`, service.below.slice(NOTE.length) || "sentence missing")
   }
   check(
     lists["/privacy"].length === 2 && JSON.stringify(lists["/privacy"]) === JSON.stringify(lists["/veiligheid"]),
@@ -970,6 +977,11 @@ let ALL_SOURCES = []
   const llms = (await get("/llms.txt")).body
   check(llms.includes(`- ${BREVO.name} (${BREVO.location}): ${BREVO.role}`), "llms.txt: Brevo with role and location")
   check(llms.includes(NOTE), 'llms.txt: "Die aanbieder is geen subverwerker van MailMind."')
+  check(llms.includes(TRANSFER), "llms.txt: the sentence about transfers outside the EEA")
+
+  // The service group also holds Microsoft, which never handles customer mail: no "(je mail)" in its heading or caption.
+  const yourMail = ALL_SOURCES.filter(([, text]) => text.includes("(je mail)")).map(([label]) => label)
+  check(ALL_SOURCES.length > 0 && yourMail.length === 0, 'nowhere "(je mail)"', yourMail.join(", "))
 
   // Microsoft never in the same table row or sentence as customer mail, except in the denial.
   const DENIAL = /Niet voor de mail van je bedrijf\.?/g

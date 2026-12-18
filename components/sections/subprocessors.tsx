@@ -38,7 +38,11 @@ export function SubprocessorList() {
               </tbody>
             </table>
           </div>
-          {group.note && <p className="mt-4 text-[15px]">{group.note}</p>}
+          {group.notes?.map((note) => (
+            <p key={note} className="mt-4 text-[15px]">
+              {note}
+            </p>
+          ))}
         </div>
       ))}
     </div>

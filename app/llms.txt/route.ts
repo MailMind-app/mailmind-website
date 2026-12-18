@@ -21,7 +21,7 @@ function body() {
           .filter((s) => s.group === g.id)
           .map((s) => `- ${s.name} (${s.location}): ${s.role}`)
           .join("\n") +
-        (g.note ? `\n\n${g.note}` : ""),
+        (g.notes ?? []).map((note) => `\n\n${note}`).join(""),
     )
     .join("\n\n")
 

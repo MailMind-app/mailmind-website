@@ -217,12 +217,15 @@ export const footerCookies = { label: "Geen trackingcookies", href: "/privacy#co
 export type SubprocessorGroup = "dienst" | "website"
 export type Subprocessor = { name: string; role: string; location: string; group: SubprocessorGroup }
 
-/** Kopjes boven de subverwerkers op /veiligheid, /privacy en in llms.txt, in deze volgorde. `note`: zin direct onder de tabel. */
-export const subprocessorGroups: { id: SubprocessorGroup; title: string; note?: string }[] = [
+/** Kopjes boven de subverwerkers op /veiligheid, /privacy en in llms.txt, in deze volgorde. `notes`: alinea's direct onder de tabel. */
+export const subprocessorGroups: { id: SubprocessorGroup; title: string; notes?: string[] }[] = [
   {
     id: "dienst",
-    title: "Voor de MailMind-dienst (je mail)",
-    note: "De mailbox van je bedrijf staat bij de aanbieder die je bedrijf zelf heeft gekozen. Die aanbieder is geen subverwerker van MailMind.",
+    title: "Voor de MailMind-dienst",
+    notes: [
+      "De mailbox van je bedrijf staat bij de aanbieder die je bedrijf zelf heeft gekozen. Die aanbieder is geen subverwerker van MailMind.",
+      "Gaan gegevens naar een land buiten de Europese Economische Ruimte, dan gebeurt dat op basis van de standaardcontractbepalingen van de Europese Commissie of een adequaatheidsbesluit.",
+    ],
   },
   { id: "website", title: "Alleen voor deze website" },
 ]
